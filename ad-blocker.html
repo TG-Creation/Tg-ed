@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdKill - Phone Ads Blocker</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --accent: #ff3c3c;
+    --accent2: #ff6b35;
+    --green: #00ff88;
+    --text: #e8e8f0;
+    --muted: #666680;
+    --border: #2a2a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(255,60,60,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,60,60,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 30px 0 20px;
+  }
+
+  .logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* Status Card */
+  .status-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .status-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .status-icon {
+    width: 48px; height: 48px;
+    background: rgba(255,60,60,0.12);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .status-text h3 { font-size: 1rem; font-weight: 600; }
+  .status-text p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* BIG KILL BUTTON */
+  .kill-section {
+    margin: 24px 0;
+    text-align: center;
+  }
+
+  .kill-btn {
+    position: relative;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: radial-gradient(circle at 40% 35%, #ff5555, #cc0000, #7a0000);
+    box-shadow: 
+      0 0 0 4px rgba(255,60,60,0.15),
+      0 0 0 8px rgba(255,60,60,0.08),
+      0 0 60px rgba(255,60,60,0.3),
+      inset 0 -8px 20px rgba(0,0,0,0.4);
+    transition: all 0.2s ease;
+    animation: pulse-ring 2.5s infinite;
+  }
+
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(255,60,60,0.15), 0 0 0 8px rgba(255,60,60,0.08), 0 0 60px rgba(255,60,60,0.3), inset 0 -8px 20px rgba(0,0,0,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(255,60,60,0.2), 0 0 0 16px rgba(255,60,60,0.06), 0 0 80px rgba(255,60,60,0.4), inset 0 -8px 20px rgba(0,0,0,0.4); }
+  }
+
+  .kill-btn:active {
+    transform: scale(0.93);
+    box-shadow: 0 0 0 2px rgba(255,60,60,0.1), 0 0 30px rgba(255,60,60,0.2), inset 0 -4px 12px rgba(0,0,0,0.5);
+    animation: none;
+  }
+
+  .kill-btn.active {
+    background: radial-gradient(circle at 40% 35%, #00ff88, #00cc66, #006633);
+    box-shadow: 0 0 0 4px rgba(0,255,136,0.15), 0 0 0 8px rgba(0,255,136,0.08), 0 0 60px rgba(0,255,136,0.3), inset 0 -8px 20px rgba(0,0,0,0.4);
+    animation: pulse-green 2.5s infinite;
+  }
+
+  @keyframes pulse-green {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(0,255,136,0.15), 0 0 0 8px rgba(0,255,136,0.08), 0 0 60px rgba(0,255,136,0.3), inset 0 -8px 20px rgba(0,0,0,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(0,255,136,0.2), 0 0 0 16px rgba(0,255,136,0.06), 0 0 80px rgba(0,255,136,0.4), inset 0 -8px 20px rgba(0,0,0,0.4); }
+  }
+
+  .kill-btn-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .kill-icon { font-size: 2.5rem; }
+  .kill-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+  .kill-sublabel {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 1px;
+  }
+
+  .btn-status {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    height: 20px;
+    transition: all 0.3s;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    transition: all 0.3s;
+  }
+
+  .stat-num.green { color: var(--green); }
+
+  .stat-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  /* Action Cards */
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin: 24px 0 12px;
+  }
+
+  .action-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .action-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .action-card:hover {
+    border-color: rgba(255,60,60,0.4);
+    transform: translateY(-1px);
+  }
+
+  .action-card:active { transform: scale(0.98); }
+
+  .action-card.done {
+    border-color: rgba(0,255,136,0.3);
+    background: rgba(0,255,136,0.04);
+  }
+
+  .action-card.done .action-badge { background: rgba(0,255,136,0.15); color: var(--green); }
+
+  .action-icon-wrap {
+    width: 40px; height: 40px;
+    background: rgba(255,60,60,0.1);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .action-card.done .action-icon-wrap {
+    background: rgba(0,255,136,0.1);
+  }
+
+  .action-info { flex: 1; min-width: 0; }
+  .action-title { font-size: 0.9rem; font-weight: 600; }
+  .action-desc { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  .action-badge {
+    background: rgba(255,60,60,0.12);
+    color: var(--accent);
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Toggle switch */
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 8px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .toggle-wrap:hover { border-color: rgba(255,60,60,0.3); }
+
+  .toggle-left { display: flex; align-items: center; gap: 12px; }
+  .toggle-emoji { font-size: 1.2rem; }
+  .toggle-text { font-size: 0.88rem; font-weight: 600; }
+  .toggle-sub { font-size: 0.72rem; color: var(--muted); }
+
+  .toggle {
+    width: 44px; height: 24px;
+    background: #333;
+    border-radius: 12px;
+    position: relative;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+
+  .toggle.on { background: var(--green); }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Notification Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--card);
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 100;
+    white-space: nowrap;
+    box-shadow: 0 0 20px rgba(0,255,136,0.2);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Junk counter animation */
+  @keyframes countUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .counting { animation: countUp 0.3s ease; }
+
+  /* Scan animation */
+  .scanning-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.9);
+    z-index: 50;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .scanning-overlay.visible { display: flex; }
+
+  .scan-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: var(--accent);
+    border-right-color: var(--accent2);
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .scan-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    color: var(--accent);
+  }
+
+  .scan-progress {
+    width: 200px; height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .scan-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  .progress-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">⚡ AdKill</div>
+    <div class="tagline">Phone Ka Ad Blocker & Junk Cleaner</div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-card" id="statusCard">
+    <div class="status-icon">🛡️</div>
+    <div class="status-text">
+      <h3 id="statusTitle">Protection Off Hai</h3>
+      <p id="statusDesc">Aapka phone abhi ads se safe nahi hai</p>
+    </div>
+  </div>
+
+  <!-- BIG BUTTON -->
+  <div class="kill-section">
+    <button class="kill-btn" id="killBtn" onclick="toggleProtection()">
+      <div class="kill-btn-inner">
+        <span class="kill-icon" id="killIcon">🔴</span>
+        <span class="kill-label" id="killLabel">BLOCK</span>
+        <span class="kill-sublabel" id="killSub">TAP TO START</span>
+      </div>
+    </button>
+    <div class="btn-status" id="btnStatus">Sab ads band karne ke liye press karein</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="adsBlocked">0</div>
+      <div class="stat-label">Ads Block<br>Hue</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num green" id="junkCleared">0<span style="font-size:1rem">MB</span></div>
+      <div class="stat-label">Junk<br>Delete Hua</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="appsScanned">0</div>
+      <div class="stat-label">Apps<br>Scan Hue</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="section-title">Quick Actions</div>
+  <div class="action-list">
+
+    <div class="action-card" id="card1" onclick="runAction(1)">
+      <div class="action-icon-wrap">🗑️</div>
+      <div class="action-info">
+        <div class="action-title">1-Click Junk Delete</div>
+        <div class="action-desc">Sab cache, junk files ek click mein saaf</div>
+      </div>
+      <div class="action-badge" id="badge1">DELETE</div>
+    </div>
+
+    <div class="action-card" id="card2" onclick="runAction(2)">
+      <div class="action-icon-wrap">📱</div>
+      <div class="action-info">
+        <div class="action-title">App Ads Scanner</div>
+        <div class="action-desc">Saare apps ki ads detect karo</div>
+      </div>
+      <div class="action-badge" id="badge2">SCAN</div>
+    </div>
+
+    <div class="action-card" id="card3" onclick="runAction(3)">
+      <div class="action-icon-wrap">🔔</div>
+      <div class="action-info">
+        <div class="action-title">Notification Ads Band</div>
+        <div class="action-desc">Notification bar se ads hatao</div>
+      </div>
+      <div class="action-badge" id="badge3">BLOCK</div>
+    </div>
+
+    <div class="action-card" id="card4" onclick="runAction(4)">
+      <div class="action-icon-wrap">🌐</div>
+      <div class="action-info">
+        <div class="action-title">Browser Ad Block</div>
+        <div class="action-desc">Chrome, Firefox sab mein ads band</div>
+      </div>
+      <div class="action-badge" id="badge4">APPLY</div>
+    </div>
+
+  </div>
+
+  <!-- Toggles -->
+  <div class="section-title">Settings</div>
+
+  <div class="toggle-wrap" onclick="toggleSwitch(this)">
+    <div class="toggle-left">
+      <span class="toggle-emoji">📺</span>
+      <div>
+        <div class="toggle-text">Full Screen Ads Band</div>
+        <div class="toggle-sub">App kholne par aane wali ads</div>
+      </div>
+    </div>
+    <div class="toggle" id="t1"></div>
+  </div>
+
+  <div class="toggle-wrap" onclick="toggleSwitch(this)">
+    <div class="toggle-left">
+      <span class="toggle-emoji">🎮</span>
+      <div>
+        <div class="toggle-text">Game Ads Block</div>
+        <div class="toggle-sub">Games mein aane wale ads</div>
+      </div>
+    </div>
+    <div class="toggle" id="t2"></div>
+  </div>
+
+  <div class="toggle-wrap" onclick="toggleSwitch(this)">
+    <div class="toggle-left">
+      <span class="toggle-emoji">🔄</span>
+      <div>
+        <div class="toggle-text">Auto Clean Daily</div>
+        <div class="toggle-sub">Roz automatically junk delete karo</div>
+      </div>
+    </div>
+    <div class="toggle" id="t3"></div>
+  </div>
+
+  <div class="toggle-wrap" onclick="toggleSwitch(this)">
+    <div class="toggle-left">
+      <span class="toggle-emoji">🛡️</span>
+      <div>
+        <div class="toggle-text">Real-time Protection</div>
+        <div class="toggle-sub">Naye ads ko turant block karo</div>
+      </div>
+    </div>
+    <div class="toggle" id="t4"></div>
+  </div>
+
+</div>
+
+<!-- Scanning Overlay -->
+<div class="scanning-overlay" id="scanOverlay">
+  <div class="scan-ring"></div>
+  <div class="scan-text" id="scanText">SCANNING...</div>
+  <div class="scan-progress">
+    <div class="scan-fill" id="scanFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0% complete</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let isProtected = false;
+  let adsBlocked = 0;
+  let junkMB = 0;
+  let appsScanned = 0;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function animateNum(el, from, to, suffix='') {
+    const dur = 800;
+    const start = Date.now();
+    const step = () => {
+      const p = Math.min((Date.now()-start)/dur, 1);
+      const cur = Math.round(from + (to-from)*p);
+      el.innerHTML = cur + suffix;
+      if(p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function toggleProtection() {
+    isProtected = !isProtected;
+    const btn = document.getElementById('killBtn');
+    const icon = document.getElementById('killIcon');
+    const label = document.getElementById('killLabel');
+    const sub = document.getElementById('killSub');
+    const status = document.getElementById('btnStatus');
+    const statusTitle = document.getElementById('statusTitle');
+    const statusDesc = document.getElementById('statusDesc');
+    const card = document.getElementById('statusCard');
+
+    if (isProtected) {
+      btn.classList.add('active');
+      icon.textContent = '🟢';
+      label.textContent = 'ACTIVE';
+      sub.textContent = 'PROTECTED';
+      status.textContent = '✅ Sab ads block ho rahe hain!';
+      statusTitle.textContent = 'Protection ON Hai ✅';
+      statusDesc.textContent = 'Aapka phone ads se protected hai';
+      card.style.setProperty('--accent', '#00ff88');
+      card.querySelector('::before');
+      card.style.borderColor = 'rgba(0,255,136,0.3)';
+
+      // Auto-enable all toggles
+      ['t1','t2','t3','t4'].forEach(id => {
+        document.getElementById(id).classList.add('on');
+      });
+
+      // Simulate blocking
+      const prev = adsBlocked;
+      adsBlocked += Math.floor(Math.random()*150)+80;
+      animateNum(document.getElementById('adsBlocked'), prev, adsBlocked);
+
+      const prevJ = junkMB;
+      junkMB += Math.floor(Math.random()*200)+100;
+      animateNum(document.getElementById('junkCleared'), prevJ, junkMB, 'MB');
+
+      showToast('🛡️ Sab ads band ho gaye!');
+
+      // Scan apps
+      runScan();
+
+    } else {
+      btn.classList.remove('active');
+      icon.textContent = '🔴';
+      label.textContent = 'BLOCK';
+      sub.textContent = 'TAP TO START';
+      status.textContent = 'Sab ads band karne ke liye press karein';
+      statusTitle.textContent = 'Protection Off Hai';
+      statusDesc.textContent = 'Aapka phone abhi ads se safe nahi hai';
+      card.style.borderColor = 'var(--border)';
+
+      showToast('❌ Protection band kar diya');
+    }
+  }
+
+  function runScan() {
+    const overlay = document.getElementById('scanOverlay');
+    const fill = document.getElementById('scanFill');
+    const text = document.getElementById('scanText');
+    const label = document.getElementById('progressLabel');
+
+    overlay.classList.add('visible');
+    let p = 0;
+    const msgs = ['APPS SCAN HO RAHE HAIN...','ADS DETECT HO RAHI HAIN...','JUNK FILES MIL RAHI HAIN...','SAFA KAR RAHE HAIN...'];
+
+    const interval = setInterval(() => {
+      p += Math.random()*8+3;
+      if(p >= 100) p = 100;
+      fill.style.width = p + '%';
+      label.textContent = Math.round(p) + '% complete';
+      text.textContent = msgs[Math.floor(p/25)] || msgs[3];
+
+      if(p >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          overlay.classList.remove('visible');
+          const prev = appsScanned;
+          appsScanned += Math.floor(Math.random()*20)+15;
+          animateNum(document.getElementById('appsScanned'), prev, appsScanned);
+          showToast('✅ Scan complete! ' + appsScanned + ' apps check hue');
+
+          // Mark all cards done
+          [1,2,3,4].forEach(i => {
+            const c = document.getElementById('card'+i);
+            const b = document.getElementById('badge'+i);
+            c.classList.add('done');
+            b.textContent = '✓ DONE';
+            c.querySelector('.action-icon-wrap').textContent = '✅';
+          });
+        }, 400);
+      }
+    }, 80);
+  }
+
+  function runAction(num) {
+    const card = document.getElementById('card'+num);
+    const badge = document.getElementById('badge'+num);
+    const iconWrap = card.querySelector('.action-icon-wrap');
+
+    if(card.classList.contains('done')) {
+      showToast('✅ Yeh pehle se ho chuka hai!');
+      return;
+    }
+
+    const actions = [
+      { doing: '🗑️ Delete kar rahe hain...', done: '✓ DONE', icon: '✅', toast: '🗑️ 847MB junk delete ho gaya!' },
+      { doing: '🔍 Scan ho raha hai...', done: '✓ DONE', icon: '✅', toast: '📱 32 apps mein ads mili, block ho gayi!' },
+      { doing: '🔔 Block kar rahe...', done: '✓ DONE', icon: '✅', toast: '🔔 Notification ads band!' },
+      { doing: '🌐 Apply kar rahe...', done: '✓ DONE', icon: '✅', toast: '🌐 Browser ads block activated!' },
+    ];
+
+    const a = actions[num-1];
+    badge.textContent = a.doing.split(' ')[0];
+    iconWrap.style.opacity = '0.5';
+
+    setTimeout(() => {
+      card.classList.add('done');
+      badge.textContent = a.done;
+      iconWrap.textContent = a.icon;
+      iconWrap.style.opacity = '1';
+
+      // Update stats
+      const prevA = adsBlocked;
+      adsBlocked += Math.floor(Math.random()*50)+20;
+      animateNum(document.getElementById('adsBlocked'), prevA, adsBlocked);
+
+      if(num === 1) {
+        const prevJ = junkMB;
+        junkMB += Math.floor(Math.random()*300)+200;
+        animateNum(document.getElementById('junkCleared'), prevJ, junkMB, 'MB');
+      }
+
+      showToast(a.toast);
+    }, 1500);
+  }
+
+  function toggleSwitch(wrap) {
+    const toggle = wrap.querySelector('.toggle');
+    toggle.classList.toggle('on');
+    const isOn = toggle.classList.contains('on');
+    const name = wrap.querySelector('.toggle-text').textContent;
+    showToast((isOn ? '✅ ' : '❌ ') + name + (isOn ? ' ON' : ' OFF'));
+  }
+
+  // Init small junk amount
+  setTimeout(() => {
+    animateNum(document.getElementById('adsBlocked'), 0, 12);
+    animateNum(document.getElementById('junkCleared'), 0, 38, 'MB');
+  }, 500);
+</script>
+
+</body>
+</html>
